@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email alerts · Gatishva Map</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z' fill='%23b42e24'/></svg>">
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #fff; --ink: #1c1d1f; --muted: #5a5e64; --line: #e4e2dc;
+    --red: #b42e24; --red-bg: #fdf0ee; --green: #17693a; --green-bg: #ecf7f0;
+    --water: #1d6fd1; --accent: #222;
+  }
+  * { box-sizing: border-box; }
+  ::selection { background: #ffe27a; color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", "BPG Arial", sans-serif; background: var(--bg); color: var(--ink); }
+  header { max-width: 640px; margin: 0 auto; padding: 20px 20px 0; display: flex; align-items: center; gap: 12px; }
+  header a.home { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 20px; display: flex; align-items: center; gap: 6px; }
+  .spacer { flex: 1; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .lang button { border: 0; background: var(--card); padding: 6px 12px; cursor: pointer; font: inherit; font-size: 14px; }
+  .lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.01em; text-wrap: balance; }
+  .lede { color: var(--muted); margin: 0 0 24px; max-width: 60ch; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+  label, .label { display: block; font-weight: 600; font-size: 14px; margin: 0 0 6px; }
+  .help { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+  input[type=email], input[type=text], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 11px 13px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(34 34 34 / .14); }
+  input { caret-color: var(--red); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 20px; border-radius: 10px;
+    font: inherit; font-weight: 600; cursor: pointer; border: 1.5px solid var(--accent); background: var(--accent); color: #fff; text-decoration: none; }
+  .btn.secondary { background: #fff; color: var(--ink); border-color: var(--line); }
+  .btn.wide { width: 100%; }
+  .btn[disabled] { opacity: .55; cursor: progress; }
+  .or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; margin: 20px 0; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .row { display: flex; gap: 8px; }
+  .row > :first-child { flex: 1; min-width: 0; }
+  .field { margin-bottom: 22px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding: 0; list-style: none; }
+  .chips li { display: inline-flex; align-items: center; gap: 4px; background: #f0eee8; border-radius: 999px; padding: 4px 4px 4px 12px; font-size: 14px; }
+  .chips button { border: 0; background: none; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; line-height: 1; color: var(--muted); }
+  .chips button:hover { background: #e4e2dc; color: var(--ink); }
+  .checks { display: flex; gap: 10px; flex-wrap: wrap; }
+  .check { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px; cursor: pointer; font-weight: 500; min-height: 46px; }
+  .check:has(input:checked) { border-color: var(--accent); background: #faf9f6; }
+  .check input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+  .msg { border-radius: 10px; padding: 12px 14px; margin: 0 0 20px; font-weight: 600; }
+  .msg.ok { background: var(--green-bg); color: var(--green); border: 1px solid #bfe3cd; }
+  .msg.err { background: var(--red-bg); color: var(--red); border: 1px solid #f2c6c0; }
+  .msg.info { background: #eef3fb; color: #17467f; border: 1px solid #cfdcf0; }
+  .msg a { color: inherit; }
+  .who { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; color: var(--muted); font-size: 14px; }
+  .who b { color: var(--ink); }
+  .linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .danger { color: var(--red); }
+  .actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+  footer { max-width: 640px; margin: 0 auto; padding: 0 20px 30px; color: var(--muted); font-size: 13px; }
+  [hidden] { display: none !important; }
+  @media (pointer: coarse) { .lang button, .linkish { min-height: 44px; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="/"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z" fill="#b42e24"/><path d="M12.8 5.5 9.5 10.2h2.3l-.6 3.3 3.3-4.7h-2.3z" fill="#fff"/></svg> Gatishva Map</a>
+  <div class="spacer"></div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ka">KA</button>
+    <button type="button" data-lang="en">EN</button>
+  </div>
+</header>
+
+<main>
+  <div id="flash" class="msg" role="status" hidden></div>
+
+  <!-- Signed out -->
+  <section id="signedOut" hidden>
+    <h1 data-i18n="title"></h1>
+    <p class="lede" data-i18n="lede"></p>
+    <div class="panel">
+      <div id="googleBox" hidden>
+        <a class="btn secondary wide" href="/auth/google">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>
+          <span data-i18n="google"></span>
+        </a>
+        <div class="or" data-i18n="or"></div>
+      </div>
+      <form id="emailForm" novalidate>
+        <label for="email" data-i18n="emailLabel"></label>
+        <div class="row">
+          <input type="email" id="email" autocomplete="email" required inputmode="email" placeholder="name@example.com">
+          <button class="btn" type="submit" data-i18n="send"></button>
+        </div>
+        <p class="help" data-i18n="emailHelp"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Signed in -->
+  <section id="signedIn" hidden>
+    <h1 data-i18n="settingsTitle"></h1>
+    <div class="who"><span><span data-i18n="signedInAs"></span> <b id="whoEmail"></b></span>
+      <button type="button" class="linkish" id="logout" data-i18n="logout"></button></div>
+
+    <form id="subForm" class="panel" novalidate>
+      <div class="field">
+        <label for="district" data-i18n="district"></label>
+        <select id="district"></select>
+        <p class="help" data-i18n="districtHelp"></p>
+      </div>
+
+      <div class="field">
+        <label for="street" data-i18n="streets"></label>
+        <div class="row">
+          <input type="text" id="street" list="streetList" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn secondary" id="addStreet" data-i18n="add"></button>
+        </div>
+        <datalist id="streetList"></datalist>
+        <p class="help" data-i18n="streetsHelp"></p>
+        <ul class="chips" id="streetChips" aria-live="polite"></ul>
+      </div>
+
+      <div class="field">
+        <span class="label" id="srcLabel" data-i18n="sources"></span>
+        <div class="checks" role="group" aria-labelledby="srcLabel">
+          <label class="check"><input type="checkbox" id="water" checked> <span data-i18n="water"></span></label>
+          <label class="check"><input type="checkbox" id="power" checked> <span data-i18n="power"></span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="check"><input type="checkbox" id="alerts" checked> <span data-i18n="alertsOn"></span></label>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit" id="save" data-i18n="save"></button>
+        <a href="/outbox" id="outboxLink" hidden data-i18n="outbox"></a>
+      </div>
+    </form>
+
+    <p class="actions" style="margin-top:24px"><button type="button" class="linkish danger" id="deleteAcc" data-i18n="delete"></button></p>
+  </section>
+</main>
+
+<footer data-i18n="footer"></footer>
+
+<script src="/match.js"></script>
+<script>
+const I18N = {
+  ka: {
+    title: 'გათიშვების შეტყობინება ელფოსტით',
+    lede: 'აირჩიეთ რაიონი და ქუჩები. როცა GWP ან თელასი გათიშვას გამოაქვეყნებს, მოგწერთ.',
+    google: 'Google-ით შესვლა', or: 'ან', emailLabel: 'ელფოსტა', send: 'ბმულის გაგზავნა',
+    emailHelp: 'გამოგიგზავნით შესვლის ბმულს. პაროლი არ გჭირდებათ.',
+    settingsTitle: 'ჩემი შეტყობინებები', signedInAs: 'შესული ხართ:', logout: 'გამოსვლა',
+    district: 'რაიონი', none: '— რაიონის გარეშე —', districtHelp: 'მიიღებთ ყველა გათიშვას ამ რაიონში.',
+    streets: 'ქუჩები', add: 'დამატება', streetsHelp: 'დაწერეთ ქართულად ან ლათინურად, მაგ. pekini.',
+    sources: 'რა გაინტერესებთ', water: '💧 წყალი', power: '⚡ შუქი', alertsOn: 'შეტყობინებების მიღება ელფოსტით',
+    save: 'შენახვა', outbox: 'დემო ფოსტის ნახვა', delete: 'ანგარიშის წაშლა',
+    footer: 'შეტყობინებები მოდის GWP-სა და თელასის ოფიციალური საიტებიდან.',
+    sent: (demo) => `ბმული გამოგზავნილია. შეამოწმეთ ფოსტა.${demo ? ' (დემო: <a href="/outbox">ნახეთ აქ</a>)' : ''}`,
+    saved: 'შენახულია. თუ ახლა გათიშვაა თქვენს მისამართზე, წერილი უკვე გამოგზავნილია.',
+    removeStreet: (s) => `${s} წაშლა`,
+    confirmDelete: 'წავშალოთ ანგარიში და ყველა შეტყობინება? ამის დაბრუნება შეუძლებელია.',
+    err: {
+      invalid_email: 'შეიყვანეთ სწორი ელფოსტა.', wait: 'ბმული ახლახან გამოიგზავნა. სცადეთ ერთ წუთში.',
+      send_failed: 'წერილი ვერ გაიგზავნა. სცადეთ თავიდან.', expired: 'ბმულს ვადა გაუვიდა ან უკვე გამოყენებულია. მოითხოვეთ ახალი.',
+      google: 'Google-ით შესვლა ვერ მოხერხდა. სცადეთ თავიდან ან გამოიყენეთ ელფოსტა.', google_off: 'Google-ით შესვლა ჯერ არ არის ჩართული.',
+      unsub: 'გამოწერის ბმული არასწორია.', invalid_streets: 'ქუჩის სახელი არასწორია ან ძალიან ბევრია (მაქს. 20).',
+      no_source: 'აირჩიეთ წყალი, შუქი ან ორივე.', invalid_district: 'აირჩიეთ რაიონი სიიდან.', generic: 'რაღაც შეცდა. სცადეთ თავიდან.',
+    },
+    unsubscribed: 'გამოწერა გაუქმებულია. ელფოსტით აღარ მოგწერთ.',
+  },
+  en: {
+    title: 'Outage alerts by email',
+    lede: 'Pick your district and streets. When GWP or Telasi announces an outage there, we email you.',
+    google: 'Continue with Google', or: 'or', emailLabel: 'Email', send: 'Send sign-in link',
+    emailHelp: "We'll email you a sign-in link. No password needed.",
+    settingsTitle: 'My alerts', signedInAs: 'Signed in as', logout: 'Sign out',
+    district: 'District', none: '— No district —', districtHelp: 'You get every outage in this district.',
+    streets: 'Streets', add: 'Add', streetsHelp: 'Type in Georgian or Latin letters, e.g. pekini.',
+    sources: 'Alert me about', water: '💧 Water', power: '⚡ Power', alertsOn: 'Send me alerts by email',
+    save: 'Save', outbox: 'Open demo outbox', delete: 'Delete account',
+    footer: 'Alerts come from the official GWP and Telasi notices.',
+    sent: (demo) => `Sign-in link sent. Check your email.${demo ? ' (Demo: <a href="/outbox">open it here</a>)' : ''}`,
+    saved: 'Saved. If there is an outage at your places right now, the email is already on its way.',
+    removeStreet: (s) => `Remove ${s}`,
+    confirmDelete: 'Delete your account and all alerts? This cannot be undone.',
+    err: {
+      invalid_email: 'Enter a valid email address.', wait: 'A link was just sent. Try again in a minute.',
+      send_failed: "We couldn't send the email. Try again.", expired: 'That link expired or was already used. Ask for a new one.',
+      google: 'Google sign-in failed. Try again or use your email.', google_off: 'Google sign-in is not set up yet.',
+      unsub: 'That unsubscribe link is not valid.', invalid_streets: 'A street name is not valid, or there are too many (max 20).',
+      no_source: 'Choose water, power or both.', invalid_district: 'Choose a district from the list.', generic: 'Something went wrong. Try again.',
+    },
+    unsubscribed: "You're unsubscribed. We won't email you anymore.",
+  },
+};
+
+let lang = localStorage.getItem('lang') || (navigator.language.startsWith('ka') ? 'ka' : 'en');
+let me = null;
+let streets = [];
+let config = { google: false, demoMail: false };
+const t = (k) => I18N[lang][k];
+const $ = (s) => document.querySelector(s);
+
+function flash(kind, html) {
+  const f = $('#flash');
+  f.className = 'msg ' + kind;
+  f.innerHTML = html;
+  f.hidden = !html;
+}
+const errText = (code) => t('err')[code] || t('err').generic;
+
+function applyI18n() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)));
+  document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  const sel = $('#district'), cur = sel.value;
+  sel.innerHTML = `<option value="">${t('none')}</option>` +
+    DISTRICTS.map(([ka, en]) => `<option value="${ka}">${lang === 'ka' ? ka : `${en} · ${ka}`}</option>`).join('');
+  sel.value = cur || me?.district || '';
+  renderChips();
+}
+
+function renderChips() {
+  $('#streetChips').innerHTML = streets.map((s, i) =>
+    `<li>${escapeHtml(s)}<button type="button" data-remove="${i}" aria-label="${escapeHtml(t('removeStreet')(s))}">×</button></li>`).join('');
+}
+
+async function api(method, url, body) {
+  const res = await fetch(url, {
+    method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(data.error || 'generic'), { code: data.error || 'generic', status: res.status });
+  return data;
+}
+
+function show(signedIn) {
+  $('#signedOut').hidden = signedIn;
+  $('#signedIn').hidden = !signedIn;
+}
+
+async function load() {
+  config = await api('GET', '/api/auth/config').catch(() => config);
+  $('#googleBox').hidden = !config.google;
+  try {
+    me = await api('GET', '/api/me');
+    streets = me.streets;
+    $('#whoEmail').textContent = me.email;
+    $('#water').checked = me.water;
+    $('#power').checked = me.power;
+    $('#alerts').checked = me.alerts;
+    $('#outboxLink').hidden = !me.demoMail;
+    show(true);
+  } catch {
+    show(false);
+  }
+  applyI18n();
+}
+
+// Sign in by email
+$('#emailForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.submitter || $('#emailForm button');
+  btn.disabled = true;
+  try {
+    const r = await api('POST', '/api/auth/request', { email: $('#email').value });
+    flash('info', t('sent')(r.demo));
+  } catch (err) {
+    flash('err', escapeHtml(errText(err.code)));
+    $('#email').focus();
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// Street suggestions: Photon (OpenStreetMap search made for type-ahead), limited to Tbilisi.
+let sugTimer = 0;
+$('#street').addEventListener('input', (e) => {
+  const q = e.target.value.trim();
+  clearTimeout(sugTimer);
+  if (q.length < 2) return;
+  sugTimer = setTimeout(async () => {
+    try {
+      const r = await fetch(`https://photon.komoot.io/api/?lang=default&limit=8&bbox=44.65,41.62,45.05,41.85&layer=street&layer=locality&q=${encodeURIComponent(q)}`);
+      const j = await r.json();
+      const names = [...new Set(j.features.map((f) => f.properties.name).filter((n) => n && !n.includes(',')))];
+      $('#streetList').innerHTML = names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(toLatin(n))}</option>`).join('');
+    } catch { /* suggestions are optional */ }
+  }, 220);
+});
+
+function addStreet() {
+  const v = $('#street').value.trim();
+  if (!v || !buildRegex(v)) return;
+  if (!streets.includes(v) && streets.length < 20) streets.push(v);
+  $('#street').value = '';
+  renderChips();
+  $('#street').focus();
+}
+$('#addStreet').addEventListener('click', addStreet);
+$('#street').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addStreet(); } });
+
+$('#subForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if ($('#street').value.trim()) addStreet(); // a typed but un-added street still counts
+  const btn = $('#save');
+  btn.disabled = true;
+  try {
+    me = await api('PUT', '/api/me', {
+      district: $('#district').value || null, streets,
+      water: $('#water').checked, power: $('#power').checked, alerts: $('#alerts').checked,
+    });
+    flash('ok', escapeHtml(t('saved')) + (config.demoMail ? ` <a href="/outbox">${escapeHtml(t('outbox'))}</a>` : ''));
+  } catch (err) {
+    if (err.status === 401) { show(false); return; }
+    flash('err', escapeHtml(errText(err.code)));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.lang) { lang = b.dataset.lang; localStorage.setItem('lang', lang); applyI18n(); }
+  if (b.dataset.remove) { streets.splice(+b.dataset.remove, 1); renderChips(); }
+  if (b.id === 'logout') { await api('POST', '/api/auth/logout').catch(() => {}); me = null; flash('', ''); show(false); }
+  if (b.id === 'deleteAcc' && confirm(t('confirmDelete'))) {
+    await api('DELETE', '/api/me').catch(() => {});
+    me = null; streets = []; show(false);
+  }
+});
+
+const params = new URLSearchParams(location.search);
+if (params.get('error')) flash('err', escapeHtml(errText(params.get('error'))));
+if (params.get('unsubscribed')) flash('ok', escapeHtml(t('unsubscribed')));
+if (params.size) history.replaceState(null, '', location.pathname);
+load();
+</script>
+</body>
+</html>

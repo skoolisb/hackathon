@@ -1,0 +1,7 @@
+node_modules/
+data/
+.env
+.impeccable/config.local.json
+.claude/
+.DS_Store
+.impeccable/hook.cache.json
