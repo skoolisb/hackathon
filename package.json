@@ -3,6 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "main": "server.js",
-  "scripts": { "start": "node --env-file-if-exists=.env server.js", "dev": "PORT=3001 node --env-file-if-exists=.env --watch server.js" },
-  "dependencies": { "express": "^4.21.2" }
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "PORT=3001 node --env-file-if-exists=.env --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
 }

@@ -7,7 +7,8 @@ const { DatabaseSync } = require('node:sqlite');
 const express = require('express');
 const { buildRegex, DISTRICTS, escapeHtml } = require('./public/match.js');
 
-const DATA_DIR = path.join(__dirname, 'data');
+// On a host, point DATA_DIR at a persistent disk (e.g. a Railway volume at /data); locally it is ./data.
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const db = new DatabaseSync(path.join(DATA_DIR, 'gatishva.db'));
 db.exec(`
